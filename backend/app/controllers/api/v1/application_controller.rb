@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 class Api::V1::ApplicationController < ActionController::Base
+
+  include Pundit
+
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   RATE_LIMIT_CONFIG = {
     to: 100,
@@ -12,9 +15,10 @@ class Api::V1::ApplicationController < ActionController::Base
 
   allow_browser versions: :modern
   protect_from_forgery with: :null_session, if: -> { request.format.json? }
-  rate_limit RATE_LIMIT_CONFIG
+  rate_limit **RATE_LIMIT_CONFIG
 
-  respond_to :json
+  rescue_from ActiveRecord::RecordNotFound, with: :not_found
+  rescue_from Pundit::NotAuthorizedError, with: :forbidden
 
   private
     def set_restaurant(id:)
@@ -31,5 +35,13 @@ class Api::V1::ApplicationController < ActionController::Base
       if @menu.blank?
         render json: { error: "Menu not found" }, status: :not_found
       end
+    end
+
+    def not_found
+      render json: { error: "Not Found" }, status: :not_found
+    end
+
+    def forbidden
+      render json: { error: "Forbidden" }, status: :forbidden
     end
 end

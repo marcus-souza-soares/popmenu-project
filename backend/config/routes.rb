@@ -9,9 +9,9 @@ Rails.application.routes.draw do
   # root "posts#index"
   namespace :api do
     namespace :v1 do
-      resources :restaurants, only: [:index, :show]
-      resources :menus, only: [:index, :show]
-      resources :menu_items, only: [:index, :show]
+      resources :restaurants
+      resources :menus
+      resources :menu_items
     end
   end
 end
