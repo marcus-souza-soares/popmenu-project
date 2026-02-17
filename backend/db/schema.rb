@@ -21,8 +21,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_14_203624) do
     t.bigint "menu_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["menu_id"], name: "index_menu_items_on_menu_id"
-    t.index ["name"], name: "index_menu_items_on_name", unique: true
+    t.index [ "menu_id" ], name: "index_menu_items_on_menu_id"
+    t.index [ "name" ], name: "index_menu_items_on_name", unique: true
   end
 
   create_table "menu_menu_items", force: :cascade do |t|
@@ -30,9 +30,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_14_203624) do
     t.bigint "menu_item_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["menu_id", "menu_item_id"], name: "index_menu_menu_items_on_menu_id_and_menu_item_id", unique: true
-    t.index ["menu_id"], name: "index_menu_menu_items_on_menu_id"
-    t.index ["menu_item_id"], name: "index_menu_menu_items_on_menu_item_id"
+    t.index [ "menu_id", "menu_item_id" ], name: "index_menu_menu_items_on_menu_id_and_menu_item_id", unique: true
+    t.index [ "menu_id" ], name: "index_menu_menu_items_on_menu_id"
+    t.index [ "menu_item_id" ], name: "index_menu_menu_items_on_menu_item_id"
   end
 
   create_table "menus", force: :cascade do |t|
@@ -40,7 +40,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_14_203624) do
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["restaurant_id"], name: "index_menus_on_restaurant_id"
+    t.index [ "restaurant_id" ], name: "index_menus_on_restaurant_id"
   end
 
   create_table "restaurants", force: :cascade do |t|
