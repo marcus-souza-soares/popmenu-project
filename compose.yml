@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16.4
+    volumes:
+      - postgresql_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_PASSWORD: password
+      POSTGRES_USER: postgres
+    ports:
+      - "5430:5432"
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    working_dir: /app/backend
+    stdin_open: true
+    tty: true
+    command: ./bin/dev
+    environment:
+      - RAILS_ENV=development
+      - DATABASE_URL=postgres://postgres:password@db:5432/biteboss_back_development
+    volumes:
+      - .:/app
+      - bundle_data:/usr/local/bundle
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.front.dev
+    ports:
+      - "8080:8080"
+    env_file:
+      - frontend/.env
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis-volume:/var/lib/redis/data
+    ports:
+      - '6379:6379'
+
+volumes:
+  bundle_data:
+  postgresql_data:
+  redis-volume:
