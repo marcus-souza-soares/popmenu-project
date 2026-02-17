@@ -9,9 +9,11 @@ Rails.application.routes.draw do
   # root "posts#index"
   namespace :api do
     namespace :v1 do
-      resources :restaurants
-      resources :menus
-      resources :menu_items
+      resources :restaurants, except: %i[new edit] do
+        resources :menus, except: %i[new edit]
+      end
+
+      post "imports/restaurants", to: "imports#create"
     end
   end
 end

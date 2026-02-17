@@ -2,7 +2,7 @@
 
 class Api::V1::ApplicationController < ActionController::Base
 
-  include Pundit
+  include Pundit::Authorization
 
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   RATE_LIMIT_CONFIG = {

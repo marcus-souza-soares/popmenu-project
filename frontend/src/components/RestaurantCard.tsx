@@ -26,14 +26,18 @@ const RestaurantCard = ({ restaurant, index }: RestaurantCardProps) => {
             <h3 className="font-display text-xl font-semibold text-card-foreground group-hover:text-primary transition-colors">
               {restaurant.name}
             </h3>
-            <div className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-              <MapPin className="h-3.5 w-3.5" />
-              {restaurant.address}
-            </div>
+            {restaurant.address ? (
+              <div className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+                <MapPin className="h-3.5 w-3.5" />
+                {restaurant.address}
+              </div>
+            ) : null}
           </div>
-          <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-            {restaurant.cuisine}
-          </span>
+          {restaurant.cuisine ? (
+            <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+              {restaurant.cuisine}
+            </span>
+          ) : null}
         </div>
         <div className="flex items-center gap-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-1.5">

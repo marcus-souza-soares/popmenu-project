@@ -1,19 +1,43 @@
+import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import { mockRestaurants } from "@/data/mockData";
+import { fetchRestaurant } from "@/lib/api";
 import MenuSection from "@/components/MenuSection";
 import AppLayout from "@/components/AppLayout";
-import { ArrowLeft, MapPin } from "lucide-react";
+import { ArrowLeft, MapPin, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
+import type { Restaurant } from "@/types/models";
 
 const RestaurantDetail = () => {
   const { id } = useParams<{ id: string }>();
-  const restaurant = mockRestaurants.find((r) => r.id === id);
+  const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  if (!restaurant) {
+  useEffect(() => {
+    if (!id) return;
+    fetchRestaurant(id)
+      .then(setRestaurant)
+      .catch((e) => setError(e instanceof Error ? e.message : "Failed to load"))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  if (loading) {
+    return (
+      <AppLayout>
+        <div className="flex items-center justify-center py-20">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      </AppLayout>
+    );
+  }
+
+  if (error || !restaurant) {
     return (
       <AppLayout>
         <div className="flex flex-col items-center justify-center py-20">
-          <h2 className="font-display text-2xl font-bold text-foreground">Restaurant not found</h2>
+          <h2 className="font-display text-2xl font-bold text-foreground">
+            {error ?? "Restaurant not found"}
+          </h2>
           <Link to="/" className="mt-4 text-primary hover:underline">
             Back to list
           </Link>
@@ -37,14 +61,18 @@ const RestaurantDetail = () => {
           <div className="flex items-start justify-between flex-wrap gap-3">
             <div>
               <h1 className="font-display text-3xl font-bold text-foreground">{restaurant.name}</h1>
-              <div className="mt-1 flex items-center gap-1.5 text-muted-foreground">
-                <MapPin className="h-4 w-4" />
-                {restaurant.address}
-              </div>
+              {restaurant.address ? (
+                <div className="mt-1 flex items-center gap-1.5 text-muted-foreground">
+                  <MapPin className="h-4 w-4" />
+                  {restaurant.address}
+                </div>
+              ) : null}
             </div>
-            <span className="rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
-              {restaurant.cuisine}
-            </span>
+            {restaurant.cuisine ? (
+              <span className="rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
+                {restaurant.cuisine}
+              </span>
+            ) : null}
           </div>
         </div>
 

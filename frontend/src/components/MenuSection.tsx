@@ -11,7 +11,8 @@ interface MenuSectionProps {
 
 const MenuSection = ({ menu, index }: MenuSectionProps) => {
   const [expanded, setExpanded] = useState(true);
-  const categories = [...new Set(menu.menuItems.map((i) => i.category))];
+  const categories = [...new Set(menu.menuItems.map((i) => i.category).filter(Boolean))];
+  const fallbackCategories = categories.length > 0 ? categories : ["Items"];
 
   return (
     <motion.div
@@ -26,7 +27,9 @@ const MenuSection = ({ menu, index }: MenuSectionProps) => {
       >
         <div>
           <h3 className="font-display text-lg font-semibold text-card-foreground">{menu.name}</h3>
-          <p className="mt-0.5 text-sm text-muted-foreground">{menu.description}</p>
+          {menu.description ? (
+            <p className="mt-0.5 text-sm text-muted-foreground">{menu.description}</p>
+          ) : null}
         </div>
         <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
            <ChefHat className="h-4 w-4" />
@@ -36,7 +39,7 @@ const MenuSection = ({ menu, index }: MenuSectionProps) => {
 
       {expanded && (
         <div className="border-t px-5 pb-5">
-          {categories.map((category) => (
+          {fallbackCategories.map((category) => (
             <div key={category} className="mt-4">
               <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {category}
@@ -49,16 +52,16 @@ const MenuSection = ({ menu, index }: MenuSectionProps) => {
                       key={item.id}
                       className={cn(
                         "flex items-start justify-between rounded-lg p-3 transition-colors",
-                        item.available ? "bg-muted/40" : "bg-muted/20 opacity-60"
+                        item.available !== false ? "bg-muted/40" : "bg-muted/20 opacity-60"
                       )}
                     >
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
                           <span className="font-medium text-card-foreground">{item.name}</span>
-                          {item.available ? (
-                            <Check className="h-3.5 w-3.5 text-success" />
-                          ) : (
+                          {item.available === false ? (
                             <X className="h-3.5 w-3.5 text-destructive" />
+                          ) : (
+                            <Check className="h-3.5 w-3.5 text-success" />
                           )}
                         </div>
                         <p className="mt-0.5 text-sm text-muted-foreground">{item.description}</p>

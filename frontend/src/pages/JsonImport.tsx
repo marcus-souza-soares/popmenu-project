@@ -4,6 +4,7 @@ import { Upload, FileJson, CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { ImportLogEntry } from "@/types/models";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { importRestaurantsFromFile, toImportLogEntries, ImportApiError } from "@/lib/api";
 
 const JsonImport = () => {
   const [file, setFile] = useState<File | null>(null);
@@ -28,20 +29,18 @@ const JsonImport = () => {
     setImporting(true);
     setLogs([]);
 
-    // Simulate import processing (will be replaced by real API call)
-    await new Promise((r) => setTimeout(r, 1500));
-
-    const mockLogs: ImportLogEntry[] = [
-       { menuItemName: "Spinach & Artichoke Dip", status: "success", message: "Successfully imported" },
-       { menuItemName: "Crispy Calamari", status: "success", message: "Successfully imported" },
-       { menuItemName: "Grilled Salmon", status: "success", message: "Successfully imported" },
-       { menuItemName: "Duplicate Item", status: "fail", message: "Duplicate name already exists in database" },
-       { menuItemName: "Chicken Parmesan", status: "success", message: "Successfully imported" },
-       { menuItemName: "Invalid Price Item", status: "fail", message: "Invalid price: value must be positive" },
-     ];
-
-    setLogs(mockLogs);
-    setImporting(false);
+    try {
+      const data = await importRestaurantsFromFile(file);
+      setLogs(toImportLogEntries(data));
+    } catch (err) {
+      const fallbackLogs: ImportLogEntry[] =
+        err instanceof ImportApiError
+          ? toImportLogEntries(err.data)
+          : [{ menuItemName: "Error", status: "fail", message: err instanceof Error ? err.message : "Import failed" }];
+      setLogs(fallbackLogs);
+    } finally {
+      setImporting(false);
+    }
   };
 
   const successCount = logs.filter((l) => l.status === "success").length;

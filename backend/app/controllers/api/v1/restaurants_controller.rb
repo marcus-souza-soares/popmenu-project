@@ -1,5 +1,5 @@
 class Api::V1::RestaurantsController < Api::V1::ApplicationController
-  before_action :set_restaurant, only: %i[ show edit update destroy ]
+  before_action :set_restaurant, only: %i[ show update destroy ]
 
   def index
     restaurants = Restaurant.all.includes(menus: :menu_items)
@@ -8,13 +8,6 @@ class Api::V1::RestaurantsController < Api::V1::ApplicationController
 
   def show
     render json: @restaurant, serializer: Api::V1::RestaurantSerializer
-  end
-
-  def new
-    @restaurant = Restaurant.new
-  end
-
-  def edit
   end
 
   def create
