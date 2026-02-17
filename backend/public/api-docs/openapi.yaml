@@ -13,7 +13,7 @@ info:
     - **Nested Resources**: APIs follow RESTful nested resource pattern
     - **Item Reusability**: Adding an item with an existing name automatically reuses the existing item
     - **No Duplication**: Menu items are unique by name across the entire system
-    - **JSON Format**: All endpoints require the `.json` extension for JSON responses
+    - **JSON Format**: All endpoints return JSON (`.json` extension optional)
     - **Api V1**: In the future, we will have multiple versions of the API, so we will use the `v1` prefix for the endpoints.
     
   version: 1.0.0
@@ -33,10 +33,10 @@ tags:
   - name: Menus
     description: Menu management operations (nested under restaurants)
   - name: Menu Items
-    description: Menu item management operations (nested under menus)
+    description: Menu items are returned as nested data within menus (no direct CRUD endpoints)
 
 paths:
-  /imports/restaurants:
+  /api/v1/imports/restaurants:
     post:
       summary: Import restaurants from JSON
       description: |
@@ -145,7 +145,7 @@ paths:
                   - level: "error"
                     message: "Unexpected error: Something went wrong"
 
-  /restaurants.json:
+  /api/v1/restaurants:
     get:
       summary: List all restaurants
       description: Retrieve a list of all restaurants with their associated menus
@@ -187,7 +187,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
-  /restaurants/{id}.json:
+  /api/v1/restaurants/{id}:
     parameters:
         - name: id
           in: path
@@ -285,8 +285,16 @@ paths:
       tags:
         - Restaurants
       responses:
-        '204':
+        '200':
           description: Restaurant deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Restaurant was successfully destroyed."
         '404':
           description: Restaurant not found
           content:
@@ -300,7 +308,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
-  /restaurants/{restaurant_id}/menus.json:
+  /api/v1/restaurants/{restaurant_id}/menus:
     parameters:
       - name: restaurant_id
         in: path
@@ -363,7 +371,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
-  /restaurants/{restaurant_id}/menus/{id}.json:
+  /api/v1/restaurants/{restaurant_id}/menus/{id}:
     parameters:
       - name: restaurant_id
         in: path
@@ -469,8 +477,16 @@ paths:
       tags:
         - Menus
       responses:
-        '204':
+        '200':
           description: Menu deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Menu was successfully destroyed."
         '404':
           description: Restaurant or menu not found
           content:
@@ -479,148 +495,6 @@ paths:
                 $ref: '#/components/schemas/Error'
         '422':
           description: Unprocessable entity - could not delete
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /restaurants/{restaurant_id}/menus/{menu_id}/menu_items.json:
-    parameters:
-      - name: restaurant_id
-        in: path
-        description: Restaurant ID
-        required: true
-        schema:
-          type: integer
-          format: int64
-          example: 1
-      - name: menu_id
-        in: path
-        required: true
-        description: Menu ID
-        schema:
-          type: integer
-          format: int64
-          example: 1
-    get:
-      summary: List menu items for a menu
-      description: Retrieve all menu items for a specific menu
-      operationId: listMenuItems
-      tags:
-        - Menu Items
-      responses:
-        '200':
-          description: Successful response
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/MenuItem'
-        '404':
-          description: Restaurant or menu not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-    post:
-      summary: Add a menu item to a menu
-      description: |
-        Create or add a menu item to a menu. If a menu item with the same name already exists, 
-        it will be reused and associated with this menu. Price can be updated if provided.
-      operationId: createMenuItem
-      tags:
-        - Menu Items
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/MenuItemInput'
-      responses:
-        '201':
-          description: Menu item added successfully
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MenuItem'
-        '404':
-          description: Restaurant or menu not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '422':
-          description: Unprocessable entity - validation errors
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /restaurants/{restaurant_id}/menus/{menu_id}/menu_items/{id}.json:
-    parameters:
-      - name: restaurant_id
-        in: path
-        description: Restaurant ID
-        required: true
-        schema:
-          type: integer
-          format: int64
-          example: 1
-      - name: menu_id
-        in: path
-        required: true
-        description: Menu ID
-        schema:
-          type: integer
-          format: int64
-          example: 1
-      - name: id
-        in: path
-        required: true
-        description: The unique identifier of the menu item
-        schema:
-          type: integer
-          format: int64
-          example: 1
-    get:
-      summary: Get a menu item
-      description: Retrieve a specific menu item from a menu
-      operationId: getMenuItem
-      tags:
-        - Menu Items
-      responses:
-        '200':
-          description: Successful response
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MenuItem'
-        '404':
-          description: Restaurant, menu, or menu item not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-    delete:
-      summary: Remove a menu item from a menu
-      description: |
-        Remove a menu item from a specific menu. This only removes the association between 
-        the menu and the menu item; it does not delete the menu item itself.
-      operationId: removeMenuItem
-      tags:
-        - Menu Items
-      responses:
-        '204':
-          description: Menu item removed from menu successfully
-        '404':
-          description: Restaurant, menu, or menu item not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '422':
-          description: Unprocessable entity - could not remove
           content:
             application/json:
               schema:
@@ -640,43 +514,29 @@ components:
           type: string
           description: Name of the restaurant
           example: "Joe's Pizza"
-        created_at:
-          type: string
-          format: date-time
-          description: Timestamp when the restaurant was created
-          example: "2024-10-20T12:00:00Z"
-        updated_at:
-          type: string
-          format: date-time
-          description: Timestamp when the restaurant was last updated
-          example: "2024-10-20T12:00:00Z"
-        url:
-          type: string
-          format: uri
-          description: URL to access this restaurant resource
-          example: "http://localhost:3000/restaurants/1.json"
         menus:
           type: array
-          description: List of menus associated with this restaurant
+          description: List of menus associated with this restaurant (only on show; index may omit)
           items:
-            $ref: '#/components/schemas/MenuSummary'
+            $ref: '#/components/schemas/Menu'
       required:
         - id
         - name
-        - created_at
-        - updated_at
-        - url
 
     RestaurantInput:
       type: object
+      description: Request body must be wrapped in a restaurant key
       properties:
-        name:
-          type: string
-          description: Name of the restaurant
-          example: "Joe's Pizza"
-          minLength: 1
-      required:
-        - name
+        restaurant:
+          type: object
+          properties:
+            name:
+              type: string
+              description: Name of the restaurant
+              example: "Joe's Pizza"
+              minLength: 1
+          required:
+            - name
 
     Menu:
       type: object
@@ -690,43 +550,29 @@ components:
           type: string
           description: Name of the menu
           example: "Lunch Menu"
-        created_at:
-          type: string
-          format: date-time
-          description: Timestamp when the menu was created
-          example: "2024-10-20T12:00:00Z"
-        updated_at:
-          type: string
-          format: date-time
-          description: Timestamp when the menu was last updated
-          example: "2024-10-20T12:00:00Z"
-        url:
-          type: string
-          format: uri
-          description: URL to access this menu resource
-          example: "http://localhost:3000/restaurants/1/menus/1.json"
         menu_items:
           type: array
           description: List of menu items on this menu
           items:
-            $ref: '#/components/schemas/MenuItemSummary'
+            $ref: '#/components/schemas/MenuItem'
       required:
         - id
         - name
-        - created_at
-        - updated_at
-        - url
 
     MenuInput:
       type: object
+      description: Request body must be wrapped in a menu key
       properties:
-        name:
-          type: string
-          description: Name of the menu
-          example: "Lunch Menu"
-          minLength: 1
-      required:
-        - name
+        menu:
+          type: object
+          properties:
+            name:
+              type: string
+              description: Name of the menu
+              example: "Lunch Menu"
+              minLength: 1
+          required:
+            - name
 
     MenuSummary:
       type: object
@@ -753,6 +599,7 @@ components:
 
     MenuItem:
       type: object
+      description: Menu item returned as nested data within menus
       properties:
         id:
           type: integer
@@ -763,27 +610,19 @@ components:
           type: string
           description: Name of the menu item
           example: "Margherita Pizza"
+        description:
+          type: string
+          description: Optional description
+          example: "Classic tomato and mozzarella"
         price_in_cents:
           type: integer
           description: Price of the menu item in cents
           example: 1299
-          minimum: 1
-        created_at:
-          type: string
-          format: date-time
-          description: Timestamp when the menu item was created
-          example: "2024-10-20T12:00:00Z"
-        updated_at:
-          type: string
-          format: date-time
-          description: Timestamp when the menu item was last updated
-          example: "2024-10-20T12:00:00Z"
+          minimum: 0
       required:
         - id
         - name
         - price_in_cents
-        - created_at
-        - updated_at
 
     MenuItemInput:
       type: object
